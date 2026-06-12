@@ -1,0 +1,37 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ⚙️
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm' # Ativa o cache automático do npm para acelerar os próximos builds
+
+      - name: Install dependencies 🔧
+        run: npm ci # Usa o 'npm ci' que é mais rápido e seguro para ambientes de CI/CD
+
+      - name: Build project 🏗️
+        run: npm run build
+        env:
+          CI: false # Evita que avisos (warnings) de linters ou deprecations quebrem o deploy
+
+      - name: Deploy to GitHub Pages 🚀
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist # Altere para ./build se estiver usando o Create React App antigo
